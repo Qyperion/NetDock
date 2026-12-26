@@ -1,0 +1,311 @@
+public sealed record class NetDock.Compose.ComposeOptions : IEquatable<ComposeOptions>
+  IDictionary<string, string> Environment { get; init; }
+  IDictionary<string, string> SecretEnvironment { get; init; }
+  IReadOnlyList<string> Services { get; init; }
+  bool Build { get; init; }
+  bool Equals(ComposeOptions? other)
+  bool ReplaceExisting { get; init; }
+  ctor()
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  required IReadOnlyList<string> Files { get; init; }
+  static bool op_Equality(ComposeOptions? left, ComposeOptions? right)
+  static bool op_Inequality(ComposeOptions? left, ComposeOptions? right)
+  string? ProjectName { get; init; }
+public sealed class NetDock.Compose.DockerComposeProject : IAsyncDisposable
+  Task RemoveAsync(CancellationToken cancellationToken = default)
+  Task<DockerContainer> GetContainerAsync(string service, CancellationToken cancellationToken = default)
+  ValueTask DisposeAsync()
+  string Name { get; }
+public sealed record class NetDock.Containers.BindMount : IEquatable<BindMount>
+  bool Equals(BindMount? other)
+  bool ReadOnly { get; init; }
+  ctor(string HostPath, string ContainerPath)
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(BindMount? left, BindMount? right)
+  static bool op_Inequality(BindMount? left, BindMount? right)
+  string ContainerPath { get; init; }
+  string HostPath { get; init; }
+  void Deconstruct(out string HostPath, out string ContainerPath)
+public sealed record class NetDock.Containers.ContainerFilter : IEquatable<ContainerFilter>
+  IDictionary<string, string> Labels { get; init; }
+  bool Equals(ContainerFilter? other)
+  ctor()
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(ContainerFilter? left, ContainerFilter? right)
+  static bool op_Inequality(ContainerFilter? left, ContainerFilter? right)
+  string? Network { get; init; }
+public enum NetDock.Containers.ContainerHealth : int
+  Healthy = 2
+  None = 0
+  Starting = 1
+  Unhealthy = 3
+public sealed class NetDock.Containers.ContainerNotReadyException : DockerException
+  bool TimedOut { get; }
+  int? ExitCode { get; }
+  string ContainerName { get; }
+public sealed record class NetDock.Containers.ContainerOptions : IEquatable<ContainerOptions>
+  Action<JsonObject>? ConfigureRequest { get; init; }
+  IDictionary<string, string> Environment { get; init; }
+  IDictionary<string, string> Labels { get; init; }
+  IDictionary<string, string> Tmpfs { get; init; }
+  IReadOnlyList<BindMount> BindMounts { get; init; }
+  IReadOnlyList<PortBinding> Ports { get; init; }
+  IReadOnlyList<Ulimit> Ulimits { get; init; }
+  IReadOnlyList<VolumeMount> Volumes { get; init; }
+  IReadOnlyList<string> Command { get; init; }
+  IReadOnlyList<string> Entrypoint { get; init; }
+  IReadOnlyList<string> NetworkAliases { get; init; }
+  PullPolicy PullPolicy { get; init; }
+  bool Equals(ContainerOptions? other)
+  bool ReplaceExisting { get; init; }
+  ctor()
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  required string Image { get; init; }
+  static bool op_Equality(ContainerOptions? left, ContainerOptions? right)
+  static bool op_Inequality(ContainerOptions? left, ContainerOptions? right)
+  string? Name { get; init; }
+  string? Network { get; init; }
+  string? User { get; init; }
+  string? WorkingDirectory { get; init; }
+public sealed record class NetDock.Containers.ContainerState : IEquatable<ContainerState>
+  ContainerHealth Health { get; init; }
+  DateTimeOffset? FinishedAt { get; init; }
+  DateTimeOffset? StartedAt { get; init; }
+  bool Equals(ContainerState? other)
+  ctor()
+  int? ExitCode { get; init; }
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  required ContainerStatus Status { get; init; }
+  static bool op_Equality(ContainerState? left, ContainerState? right)
+  static bool op_Inequality(ContainerState? left, ContainerState? right)
+public enum NetDock.Containers.ContainerStatus : int
+  Created = 0
+  Dead = 6
+  Exited = 5
+  Paused = 2
+  Removing = 4
+  Restarting = 3
+  Running = 1
+public sealed record class NetDock.Containers.ContainerSummary : IEquatable<ContainerSummary>
+  ContainerStatus Status { get; init; }
+  bool Equals(ContainerSummary? other)
+  ctor(string Id, string Name, string Image, ContainerStatus Status)
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(ContainerSummary? left, ContainerSummary? right)
+  static bool op_Inequality(ContainerSummary? left, ContainerSummary? right)
+  string Id { get; init; }
+  string Image { get; init; }
+  string Name { get; init; }
+  void Deconstruct(out string Id, out string Name, out string Image, out ContainerStatus Status)
+public sealed class NetDock.Containers.DockerContainer : IAsyncDisposable
+  IAsyncEnumerable<LogLine> ReadLogsAsync(LogOptions? options = null, CancellationToken cancellationToken = default)
+  Task CopyFromAsync(string containerPath, string hostPath, CancellationToken cancellationToken = default)
+  Task CopyToAsync(string hostPath, string containerPath, CancellationToken cancellationToken = default)
+  Task KillAsync(CancellationToken cancellationToken = default)
+  Task PauseAsync(CancellationToken cancellationToken = default)
+  Task RemoveAsync(CancellationToken cancellationToken = default)
+  Task StartAsync(CancellationToken cancellationToken = default)
+  Task StopAsync(TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+  Task UnpauseAsync(CancellationToken cancellationToken = default)
+  Task WaitForHealthyAsync(TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+  Task WaitForPortAsync(int containerPort, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+  Task WaitUntilAsync(Func<CancellationToken, Task<bool>> condition, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+  Task WriteFileAsync(string containerPath, ReadOnlyMemory<byte> content, UnixFileMode? mode = null, CancellationToken cancellationToken = default)
+  Task WriteFileAsync(string containerPath, string content, UnixFileMode? mode = null, CancellationToken cancellationToken = default)
+  Task<ContainerState> GetStateAsync(CancellationToken cancellationToken = default)
+  Task<ExecuteResult> ExecuteAsync(IReadOnlyList<string> command, ExecuteOptions? options = null, CancellationToken cancellationToken = default)
+  Task<ExecuteResult> WaitForCommandAsync(IReadOnlyList<string> command, TimeSpan? timeout = null, ExecuteOptions? options = null, CancellationToken cancellationToken = default)
+  Task<HostEndpoint> GetHostEndpointAsync(int containerPort, CancellationToken cancellationToken = default)
+  Task<HostEndpoint> GetHostEndpointAsync(int containerPort, PortProtocol protocol, CancellationToken cancellationToken = default)
+  Task<HostEndpoint> WaitForHttpAsync(int containerPort, string path = "/", TimeSpan? timeout = null, Func<HttpStatusCode, bool>? isReady = null, CancellationToken cancellationToken = default)
+  Task<LogLine> WaitForLogAsync(Func<LogLine, bool> isReady, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+  Task<LogLine> WaitForLogAsync(string text, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+  Task<byte[]> ReadFileAsync(string containerPath, CancellationToken cancellationToken = default)
+  Task<int> WaitForExitAsync(TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+  ValueTask DisposeAsync()
+  string Id { get; }
+  string Name { get; }
+public sealed record class NetDock.Containers.ExecuteOptions : IEquatable<ExecuteOptions>
+  IDictionary<string, string> Environment { get; init; }
+  bool Equals(ExecuteOptions? other)
+  ctor()
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(ExecuteOptions? left, ExecuteOptions? right)
+  static bool op_Inequality(ExecuteOptions? left, ExecuteOptions? right)
+  string? User { get; init; }
+  string? WorkingDirectory { get; init; }
+public sealed record class NetDock.Containers.ExecuteResult : IEquatable<ExecuteResult>
+  ExecuteResult EnsureSuccess()
+  bool Equals(ExecuteResult? other)
+  ctor(int ExitCode, string Output, string Error)
+  int ExitCode { get; init; }
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(ExecuteResult? left, ExecuteResult? right)
+  static bool op_Inequality(ExecuteResult? left, ExecuteResult? right)
+  string Error { get; init; }
+  string Output { get; init; }
+  void Deconstruct(out int ExitCode, out string Output, out string Error)
+public sealed record class NetDock.Containers.HostEndpoint : IEquatable<HostEndpoint>
+  bool Equals(HostEndpoint? other)
+  ctor(string Host, int Port)
+  int Port { get; init; }
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(HostEndpoint? left, HostEndpoint? right)
+  static bool op_Inequality(HostEndpoint? left, HostEndpoint? right)
+  string Host { get; init; }
+  void Deconstruct(out string Host, out int Port)
+public sealed record class NetDock.Containers.PortBinding : IEquatable<PortBinding>
+  IPAddress? HostAddress { get; init; }
+  PortProtocol Protocol { get; init; }
+  bool Equals(PortBinding? other)
+  ctor(int ContainerPort)
+  int ContainerPort { get; init; }
+  int? HostPort { get; init; }
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(PortBinding? left, PortBinding? right)
+  static bool op_Inequality(PortBinding? left, PortBinding? right)
+  void Deconstruct(out int ContainerPort)
+public enum NetDock.Containers.PortProtocol : int
+  Tcp = 0
+  Udp = 1
+public sealed record class NetDock.Containers.Ulimit : IEquatable<Ulimit>
+  bool Equals(Ulimit? other)
+  ctor(string Name, long Soft, long Hard)
+  long Hard { get; init; }
+  long Soft { get; init; }
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(Ulimit? left, Ulimit? right)
+  static bool op_Inequality(Ulimit? left, Ulimit? right)
+  string Name { get; init; }
+  void Deconstruct(out string Name, out long Soft, out long Hard)
+public sealed record class NetDock.Containers.VolumeMount : IEquatable<VolumeMount>
+  bool Equals(VolumeMount? other)
+  bool ReadOnly { get; init; }
+  ctor(string VolumeName, string ContainerPath)
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(VolumeMount? left, VolumeMount? right)
+  static bool op_Inequality(VolumeMount? left, VolumeMount? right)
+  string ContainerPath { get; init; }
+  string VolumeName { get; init; }
+  void Deconstruct(out string VolumeName, out string ContainerPath)
+public sealed class NetDock.DockerEngine : IAsyncDisposable
+  Task PullImageAsync(string image, CancellationToken cancellationToken = default)
+  Task<DockerComposeProject> StartComposeProjectAsync(ComposeOptions options, CancellationToken cancellationToken = default)
+  Task<DockerContainer> CreateContainerAsync(ContainerOptions options, CancellationToken cancellationToken = default)
+  Task<DockerContainer> GetContainerAsync(string idOrName, CancellationToken cancellationToken = default)
+  Task<DockerContainer> GetOrCreateContainerAsync(ContainerOptions options, CancellationToken cancellationToken = default)
+  Task<DockerImage> BuildImageAsync(ImageBuildOptions options, CancellationToken cancellationToken = default)
+  Task<DockerNetwork> CreateNetworkAsync(string name, CancellationToken cancellationToken = default)
+  Task<DockerNetwork> GetOrCreateNetworkAsync(string name, CancellationToken cancellationToken = default)
+  Task<DockerVolume> CreateVolumeAsync(string name, CancellationToken cancellationToken = default)
+  Task<DockerVolume> GetOrCreateVolumeAsync(string name, CancellationToken cancellationToken = default)
+  Task<IReadOnlyList<ContainerSummary>> ListContainersAsync(ContainerFilter? filter = null, CancellationToken cancellationToken = default)
+  Task<int> RemoveContainersAsync(ContainerFilter filter, CancellationToken cancellationToken = default)
+  ValueTask DisposeAsync()
+  static Task<DockerEngine> ConnectAsync(DockerEngineOptions? options = null, CancellationToken cancellationToken = default)
+  string Host { get; }
+public sealed record class NetDock.DockerEngineOptions : IEquatable<DockerEngineOptions>
+  Action<DockerException>? CleanupFailed { get; init; }
+  Action<string>? Log { get; init; }
+  TimeSpan HttpAttemptTimeout { get; init; }
+  TimeSpan ReadinessTimeout { get; init; }
+  TimeSpan RequestTimeout { get; init; }
+  Uri? Endpoint { get; init; }
+  bool Equals(DockerEngineOptions? other)
+  ctor()
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(DockerEngineOptions? left, DockerEngineOptions? right)
+  static bool op_Inequality(DockerEngineOptions? left, DockerEngineOptions? right)
+  string? CertificateDirectory { get; init; }
+public class NetDock.DockerException : Exception
+  HttpStatusCode? StatusCode { get; init; }
+  ctor(string message, Exception? innerException = null)
+public sealed class NetDock.Images.DockerImage : IAsyncDisposable
+  Task RemoveAsync(CancellationToken cancellationToken = default)
+  ValueTask DisposeAsync()
+  string Id { get; }
+public sealed record class NetDock.Images.ImageBuildOptions : IEquatable<ImageBuildOptions>
+  IDictionary<string, string> Arguments { get; init; }
+  IDictionary<string, string> SecretArguments { get; init; }
+  IDictionary<string, string> Secrets { get; init; }
+  bool Equals(ImageBuildOptions? other)
+  ctor()
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  required string ContextPath { get; init; }
+  required string Tag { get; init; }
+  static bool op_Equality(ImageBuildOptions? left, ImageBuildOptions? right)
+  static bool op_Inequality(ImageBuildOptions? left, ImageBuildOptions? right)
+  string? Dockerfile { get; init; }
+  string? Target { get; init; }
+public enum NetDock.Images.PullPolicy : int
+  Always = 1
+  Missing = 0
+  Never = 2
+public sealed record class NetDock.Logs.LogLine : IEquatable<LogLine>
+  LogSource Source { get; init; }
+  bool Equals(LogLine? other)
+  ctor(LogSource Source, string Text)
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(LogLine? left, LogLine? right)
+  static bool op_Inequality(LogLine? left, LogLine? right)
+  string Text { get; init; }
+  void Deconstruct(out LogSource Source, out string Text)
+public sealed record class NetDock.Logs.LogOptions : IEquatable<LogOptions>
+  DateTimeOffset? Since { get; init; }
+  bool Equals(LogOptions? other)
+  bool Follow { get; init; }
+  ctor()
+  int? Tail { get; init; }
+  override bool Equals(object? obj)
+  override int GetHashCode()
+  override string ToString()
+  static bool op_Equality(LogOptions? left, LogOptions? right)
+  static bool op_Inequality(LogOptions? left, LogOptions? right)
+public enum NetDock.Logs.LogSource : int
+  Error = 1
+  Output = 0
+public sealed class NetDock.Networks.DockerNetwork : IAsyncDisposable
+  Task RemoveAsync(CancellationToken cancellationToken = default)
+  ValueTask DisposeAsync()
+  string Id { get; }
+  string Name { get; }
+public abstract class NetDock.Testing.DockerFixture : IAsyncDisposable
+  ValueTask DisposeAsync()
+  ValueTask InitializeAsync()
+  protected T Own<T>(T resource) where T : IAsyncDisposable
+  protected abstract Task StartAsync(DockerEngine docker)
+  protected ctor(DockerEngineOptions? options = null)
+public sealed class NetDock.Volumes.DockerVolume : IAsyncDisposable
+  Task RemoveAsync(CancellationToken cancellationToken = default)
+  ValueTask DisposeAsync()
+  string Name { get; }

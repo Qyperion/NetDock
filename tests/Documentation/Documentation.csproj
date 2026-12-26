@@ -1,0 +1,17 @@
+<!-- Compiles the C# examples of the documentation. Its tests keep the copies in the Markdown files equal to them. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- For the examples with other test frameworks. They are only compiled. -->
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="NUnit" />
+  </ItemGroup>
+
+  <!-- MSTest adds its namespace to every file, where its Assert would clash with that of xUnit. -->
+  <Target Name="RemoveUsingOfMSTest" BeforeTargets="GenerateGlobalUsings">
+    <ItemGroup>
+      <Using Remove="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    </ItemGroup>
+  </Target>
+
+</Project>

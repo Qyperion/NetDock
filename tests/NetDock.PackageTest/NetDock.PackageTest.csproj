@@ -1,0 +1,32 @@
+<!-- Installs the package that dotnet pack has written, is compiled to native code and uses the library once. The solution does not
+     have it, because nothing can restore it before the package is there. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+    <!-- The tests run on .NET 10, and this program on the newest version. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- A warning names the code and not only the assembly. -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- The version of the package: the one of a release, or that of src/Directory.Build.props. -->
+    <Version Condition="'$(Version)' == ''">0.1.0-local</Version>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <!-- Every local package has the same version, so an older one must not come from the cache of this machine. -->
+    <RestorePackagesPath>$(MSBuildProjectDirectory)/obj/packages</RestorePackagesPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NetDock" Version="[$(Version)]" />
+  </ItemGroup>
+
+  <Target Name="RemoveInstalledPackage" BeforeTargets="Restore">
+    <RemoveDir Directories="$(RestorePackagesPath)/netdock" />
+  </Target>
+
+</Project>

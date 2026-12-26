@@ -1,0 +1,68 @@
+# Runs the integration tests on the oldest engine that the library supports: every week, by hand and before every release. In
+# verify.yml they run on the engine that the runner has.
+name: oldest-engine
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  test:
+    name: Integration tests with Docker Engine 23
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ENGINE_VERSION: 23.0.6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          # As in verify.yml.
+          dotnet-version: 10.0.405
+          global-json-file: global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      # The oldest engine brings its own containerd, but takes another one if its socket is there.
+      - name: Stop the engine of the runner
+        run: |
+          sudo systemctl stop docker.socket docker.service containerd.service
+          sudo rm --force /run/containerd/containerd.sock
+      - name: Start the oldest engine
+        id: engine
+        uses: docker/setup-docker-action@73d4724fbf5a35e09681793722cf06186c27f833 # v5.8.0
+        with:
+          version: v${{ env.ENGINE_VERSION }}
+      - name: Put it at the usual address, which some tests use, and check that it is the oldest one
+        env:
+          SOCKET: ${{ steps.engine.outputs.sock }}
+        run: |
+          sudo ln --symbolic --force "${SOCKET#unix://}" /var/run/docker.sock
+          for host in "$SOCKET" unix:///var/run/docker.sock; do
+            version="$(docker --host "$host" version --format '{{.Server.Version}}')"
+            echo "$host: $version"
+            [ "$version" = "$ENGINE_VERSION" ]
+          done
+      - name: Images of the integration tests
+        run: for image in alpine redis:alpine; do docker pull --quiet "$image"; done
+      # Two tests expect what only newer engines do:
+      # - GetOrCreateNetworkAsync_CallsAtTheSameTimeOverSeveralConnections: the engine never creates two networks with one name.
+      # - BuildImageAsync_Cancelled: the engine keeps a history of its builds, in which the test looks for the cancelled one.
+      - name: Integration tests
+        env:
+          REQUIRE_DOCKER: '1'
+        run: >-
+          dotnet test --project tests/NetDock.IntegrationTests -c Release --no-build --timeout 15m
+          --filter-not-method
+          "*.GetOrCreateNetworkAsync_CallsAtTheSameTimeOverSeveralConnections_ShareOneNetwork"
+          "*.BuildImageAsync_Cancelled_StopsTheBuildInTheEngine"

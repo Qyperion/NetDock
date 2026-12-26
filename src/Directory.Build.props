@@ -1,0 +1,43 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Version Condition="'$(Version)' == ''">0.1.0-local</Version>
+    <Authors>NetDock contributors</Authors>
+    <Copyright>Copyright (c) 2026 NetDock contributors</Copyright>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageProjectUrl>https://github.com/Qyperion/NetDock</PackageProjectUrl>
+    <PackageTags>docker;containers;docker-compose;docker-engine-api;testing;integration-tests</PackageTags>
+    <!-- Only a release passes RepositoryUrl. The link names its tag, so it always shows the changelog of this version. -->
+    <PackageReleaseNotes Condition="'$(RepositoryUrl)' != ''">See $(RepositoryUrl)/blob/v$(Version)/CHANGELOG.md</PackageReleaseNotes>
+
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- Compares the package with the last release only when PackageValidationBaselineVersion names it: a step in
+         docs/maintaining/release.md. A local version may then be lower than that of the release (CP0003). -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <NoWarn>$(NoWarn);CP0003</NoWarn>
+
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Marks the assembly trimmable for consumers and runs the trim, AOT and single-file analyzers on every build. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- Style rules with the severity warning or error in .editorconfig fail the build, and not only dotnet format. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- A local build may be of a commit that nobody else has, so a package names the repository and the commit only when a
+         release passes them. In the project file this would come too late: before it reads that, the SDK sets the property to
+         true. -->
+    <EnableSourceControlManagerQueries Condition="'$(EnableSourceControlManagerQueries)' == ''">false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="" />
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)icon.png" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+
+</Project>

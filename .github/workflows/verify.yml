@@ -1,0 +1,94 @@
+# Builds and tests every change on Windows, Linux and macOS and packs the package. The repository is read only, no secret is used
+# and nothing is published. release.yml calls this workflow with the version of a release and publishes the package that it
+# leaves as an artifact. Actions are pinned to full commit SHAs; the comment names the release.
+name: verify
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_call:
+    inputs:
+      version:
+        description: The version of the release.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  verify:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The second Ubuntu has an ARM processor, and a newer engine and Compose than the first one.
+        os: [windows-2025, ubuntu-24.04, ubuntu-26.04-arm, macos-26]
+    env:
+      # MSBuild reads properties from the environment. Without a version they are empty and change nothing. With one the tests
+      # already run on the assembly that is published, and the package names the repository and the commit.
+      Version: ${{ inputs.version }}
+      RepositoryUrl: ${{ inputs.version && format('{0}/{1}', github.server_url, github.repository) }}
+      EnableSourceControlManagerQueries: ${{ inputs.version && 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          # The SDK of global.json builds everything; the .NET 10 SDK brings the runtime of the tests.
+          dotnet-version: 10.0.405
+          global-json-file: global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - run: dotnet format --verify-no-changes --no-restore
+      # By itself macOS has only 127.0.0.1, and some tests listen on others.
+      - name: More loopback addresses
+        if: runner.os == 'macOS'
+        run: for address in 127.0.0.2 127.0.0.3; do sudo ifconfig lo0 alias "$address"; done
+      - name: Unit tests
+        run: dotnet test --project tests/NetDock.Tests -c Release --no-build --timeout 5m
+      - name: Examples and links of the documentation
+        run: dotnet test --project tests/Documentation -c Release --no-build --timeout 2m
+      # Otherwise every test that starts before they are there pulls them itself, and the registry limits the number of pulls.
+      - name: Images of the integration tests
+        if: runner.os == 'Linux'
+        run: for image in alpine redis:alpine; do docker pull --quiet "$image"; done
+      - name: Integration tests
+        if: runner.os == 'Linux'
+        env:
+          REQUIRE_DOCKER: '1'
+        run: dotnet test --project tests/NetDock.IntegrationTests -c Release --no-build --timeout 15m
+      # Docker runs only Windows containers here, so the one test without a container checks the named pipe.
+      - name: Connection over the named pipe
+        if: runner.os == 'Windows'
+        env:
+          REQUIRE_DOCKER: '1'
+        run: dotnet test --project tests/NetDock.IntegrationTests -c Release --no-build --timeout 2m --filter-method "*.ConnectAsync_GivenEndpoint_ReachesTheEngine"
+      - name: Pack
+        if: runner.os == 'Linux'
+        run: dotnet pack src/NetDock -c Release --no-build -o artifacts/packages
+      - name: Install the package in a program, compile that to native code and run it
+        if: runner.os == 'Linux'
+        run: |
+          dotnet publish tests/NetDock.PackageTest -c Release -o artifacts/package-test
+          artifacts/package-test/NetDock.PackageTest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'ubuntu-24.04'
+        with:
+          name: packages
+          path: artifacts/packages/
+          if-no-files-found: error

@@ -1,0 +1,58 @@
+# Runs the integration tests on macOS with the newest engine, Compose and buildx: every week and by hand. The engine runs in a
+# virtual machine of Lima, as with Colima. The machines of GitHub with an Apple processor cannot start one.
+name: newest-engine
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 4 * * 1'
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  test:
+    name: Integration tests on macOS with the newest engine
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          # As in verify.yml.
+          dotnet-version: 10.0.405
+          global-json-file: global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - name: Start the newest engine
+        id: engine
+        uses: docker/setup-docker-action@73d4724fbf5a35e09681793722cf06186c27f833 # v5.8.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          # The builder of the engine itself, as everywhere else.
+          driver: docker
+      - uses: docker/setup-compose-action@54042514f505b273907334ae2b9cdbb9a0213c1a # v2.4.0
+      - name: Put the engine at the usual address, which some tests use, and show the versions
+        env:
+          SOCKET: ${{ steps.engine.outputs.sock }}
+        run: |
+          sudo ln -s -f "${SOCKET#unix://}" /var/run/docker.sock
+          docker --host unix:///var/run/docker.sock version
+          docker compose version
+          docker buildx version
+      - name: Images of the integration tests
+        run: for image in alpine redis:alpine; do docker pull --quiet "$image"; done
+      - name: Integration tests
+        env:
+          REQUIRE_DOCKER: '1'
+          # The only directory of macOS that the virtual machine shares and may write to. Bind mounts of the tests are in it.
+          TMPDIR: /tmp/lima/tests
+        run: |
+          mkdir -p "$TMPDIR"
+          dotnet test --project tests/NetDock.IntegrationTests -c Release --no-build --timeout 25m

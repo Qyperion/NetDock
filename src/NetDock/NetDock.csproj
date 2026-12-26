@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Runs Docker containers from .NET code and tests: typed options, networks, volumes, files, logs and readiness checks over the Docker Engine API, and image builds and Compose files with the docker command. The package has no dependencies.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetDock.Tests" />
+    <InternalsVisibleTo Include="NetDock.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

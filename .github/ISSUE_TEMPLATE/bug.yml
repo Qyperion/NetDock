@@ -1,0 +1,26 @@
+name: Bug
+description: Something does not work as the documentation says.
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happens, and what did you expect?
+      description: With the smallest code that shows it, and the whole message of the exception.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version of NetDock
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Operating system, and the output of `docker version`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: The lines of `DockerEngineOptions.Log`
+      description: They have no environment variables and no bodies of requests, but look for secrets all the same.
+      render: text

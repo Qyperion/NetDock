@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetDock/NetDock.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Documentation/Documentation.csproj" />
+    <Project Path="tests/NetDock.FakeDocker/NetDock.FakeDocker.csproj" />
+    <Project Path="tests/NetDock.Tests/NetDock.Tests.csproj" />
+    <Project Path="tests/NetDock.IntegrationTests/NetDock.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

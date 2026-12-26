@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <!-- The tests start this program in place of the docker command. -->
+    <ProjectReference Include="../NetDock.FakeDocker/NetDock.FakeDocker.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

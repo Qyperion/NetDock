@@ -1,0 +1,53 @@
+# Measures how many lines of the library the unit tests run, and sends that to Codacy for the badges of the README. It is no part of
+# verify.yml, because the program that sends the report comes from outside, and verify.yml builds the package that is published.
+name: coverage
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  coverage:
+    name: Measure the coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          # The SDK of global.json builds everything; the .NET 10 SDK brings the runtime of the tests.
+          dotnet-version: 10.0.405
+          global-json-file: global.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet build tests/NetDock.Tests -c Release --no-restore
+      - name: Unit tests
+        run: >
+          dotnet test --project tests/NetDock.Tests -c Release --no-build --timeout 5m
+          --coverage --coverage-settings tests/coverage.settings.xml
+          --coverage-output-format cobertura --coverage-output "$RUNNER_TEMP/coverage.xml"
+      # The tests have passed by now, so a failed upload does not fail the run.
+      - name: Send the report to Codacy
+        continue-on-error: true
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+        run: |
+          if [ -z "$CODACY_PROJECT_TOKEN" ]; then
+            echo "::notice::This repository has no secret CODACY_PROJECT_TOKEN, so nothing is sent."
+            exit 0
+          fi
+          bash <(curl -fLsS https://coverage.codacy.com/get.sh) report -r "$RUNNER_TEMP/coverage.xml"
