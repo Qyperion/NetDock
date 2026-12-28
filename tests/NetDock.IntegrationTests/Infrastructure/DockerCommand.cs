@@ -39,6 +39,14 @@ internal static class DockerCommand
     /// <returns>The standard output without the last line break.</returns>
     public static async Task<string> RunAsync(params string[] arguments)
     {
+        var (exitCode, output, error) = await TryRunAsync(arguments);
+        Assert.True(exitCode == 0, $"'docker {string.Join(' ', arguments)}' ended with {exitCode}: {error}");
+        return output.TrimEnd('\r', '\n');
+    }
+
+    /// <summary>Runs the command, which may fail.</summary>
+    public static async Task<(int ExitCode, string Output, string Error)> TryRunAsync(params string[] arguments)
+    {
         var start = new ProcessStartInfo("docker", arguments)
         {
             RedirectStandardOutput = true,
@@ -52,7 +60,6 @@ internal static class DockerCommand
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         await process.WaitForExitAsync();
-        Assert.True(process.ExitCode == 0, $"'docker {string.Join(' ', arguments)}' ended with {process.ExitCode}: {await error}");
-        return (await output).TrimEnd('\r', '\n');
+        return (process.ExitCode, await output, await error);
     }
 }

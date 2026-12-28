@@ -54,6 +54,11 @@ a `prune` command.
 `StressTests` puts the engine under load: in every round, many containers at the same time are created, started, killed,
 started again and removed. `STRESS_SIZE=16x20` means 16 containers in each of 20 rounds. The default is `8x3`.
 
+When several containers of a network stop at the same time, Docker Engine before 29.10.1 can take the network for one in
+use although it is empty: `has active endpoints`. Up to 28.0 it loses count of them, and later it
+[remembers one that is gone](https://github.com/moby/moby/pull/54281). Only a restart of the engine helps. The tests
+accept such a network on these engines, but only if no container belongs to it.
+
 ## The package
 
 `NetDock.PackageTest` installs the package like any other program, is compiled to native code with warnings as errors,

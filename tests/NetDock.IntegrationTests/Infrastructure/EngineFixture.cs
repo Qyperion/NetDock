@@ -54,7 +54,9 @@ public sealed class EngineFixture : IAsyncLifetime
         string[] label = byLabel ? ["--filter", $"label={TestRun.Label}"] : [];
         var list = await DockerCommand.RunAsync([kind, "ls", "--quiet", .. label, .. listOptions]);
         var ids = list.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToArray();
-        if (ids.Length > 0)
+        if (kind == "network")
+            await LeftoverNetworks.RemoveAsync(ids);
+        else if (ids.Length > 0)
             await DockerCommand.RunAsync([kind, "rm", .. removeOptions, .. ids]);
     }
 }
